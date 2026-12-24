@@ -45,16 +45,22 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 110px}main.rong{max-width:1
 .diem{font-size:52px;font-weight:800;line-height:1;color:var(--xanh);font-variant-numeric:tabular-nums}
 .phu2{position:fixed;inset:0;background:rgba(15,22,45,.5);z-index:9;display:flex;align-items:flex-end;justify-content:center}.phu2>div{background:#fff;border-radius:18px 18px 0 0;padding:20px;width:100%;max-width:560px;max-height:86vh;overflow:auto}
 textarea{width:100%;min-height:90px;border:1.5px solid var(--ke);border-radius:11px;padding:10px 12px}ul.gon{margin:6px 0 0;padding-left:20px}ul.gon li{margin:4px 0}.cham{letter-spacing:4px;color:var(--dung);white-space:nowrap}.cham i{font-style:normal;color:#c3cad8}
+.mang6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 22px;margin-top:14px}.ngangdo{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.loi .mang6 b{display:inline;font-size:16px;margin:0}
+.so-do{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}.dong>b.so-do{display:inline}.chu-{color:#8b94a8}.chu-d{color:var(--dung)}.chu-s{color:var(--sai)}.chu-c{color:#96650a}
+.cdo{border-bottom:1px solid var(--ke)}.cdo:last-child{border-bottom:0}.cdo summary{cursor:pointer;padding:12px 0;display:flex;gap:12px;align-items:center;list-style:none}.cdo summary::-webkit-details-marker{display:none}.cdo summary::after{content:"›";font-size:24px;color:var(--mo);transition:transform .15s}.cdo[open] summary::after{transform:rotate(90deg)}.cdo summary .t{flex:1;min-width:0}.cdo summary .mo{display:block;margin-top:5px}
+.ddo{display:flex;gap:12px;align-items:center;padding:10px 0 10px 14px;border-top:1px dashed var(--ke)}.ddo .t{flex:1;min-width:0}.ddo .phai{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.ddo .cho-trong{width:78px;text-align:center}
+.cham10{display:inline-flex;gap:3px;flex-wrap:wrap;margin-top:4px}.cham10 i{font-style:normal;font-size:12px;font-weight:700;width:20px;height:20px;border-radius:5px;display:grid;place-items:center}.cham10 .d{background:var(--dung2);color:var(--dung)}.cham10 .s{background:var(--sai2);color:var(--sai)}
 .cau.thieu{border-color:var(--vang);box-shadow:0 0 0 3px #f3dca4}
 .ghinho{background:#ffe9a8;border-left:6px solid var(--vang);border-radius:10px;padding:12px 16px;margin-top:16px}.ghinho b{color:#7a5208}.gt .ghinho p{font-size:1.15em;font-weight:700;line-height:1.5;margin-top:2px}
 .loa{flex:none;min-width:44px;min-height:44px;border-radius:12px;background:var(--xanh2);color:var(--xanh);font-weight:700;text-align:center;padding:0 10px}.loa.on{background:var(--xanh);color:#fff}.loa.dai{margin-top:10px;padding:0 16px}.lc .loa{margin:-7px -6px -7px 0;align-self:center}
 .nghe{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:6px}.nghe>div{display:flex;gap:10px;align-items:center;border:1px solid var(--ke);border-radius:12px;padding:6px 12px 6px 6px}.nghe>div.d{border-color:#58b98a;background:var(--dung2)}.nghe span{color:var(--mo)}
 
-@media(min-width:900px){main{max-width:1080px}.doi{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}.doi .nl{position:sticky;top:74px;max-height:calc(100vh - 160px);margin:0;overflow:auto;font-size:20px;line-height:1.65;padding:20px 26px}.doi .cau:first-child{margin-top:0}
+@media(min-width:900px){main,.duoi>div{max-width:max(60vw,700px)}main.rong>:not(.doi){max-width:max(60vw,700px);margin-left:auto;margin-right:auto}main.rong:has(>.doi)+.duoi>div{max-width:1808px}
+.doi{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}.doi .nl{position:sticky;top:74px;max-height:calc(100vh - 160px);margin:0;overflow:auto;font-size:20px;line-height:1.65;padding:20px 26px}.doi .cau:first-child{margin-top:0}
 main .de{font-size:20px}main .lc{font-size:19px;padding:14px 16px}main .cau{padding:20px 22px}main .gt p,main .gt div.pa,main .nghe{font-size:18px}main .gt h4{font-size:16px}main .bien{font-size:26px;max-width:560px}
 .phu2{align-items:center}.phu2>div{border-radius:18px}}
 @media(min-width:1400px){.doi .nl{font-size:22px;padding:26px 34px}main .de{font-size:22px}main .lc{font-size:21px;padding:16px 18px}main .cau{padding:24px 26px}main .cau .dau{font-size:18px}main .cau .mo,main .nho:not(.nut){font-size:16px}}
-@media(max-width:620px){.hai{grid-template-columns:1fr}.ngang{grid-template-columns:1fr}main{padding-left:12px;padding-right:12px}}
+@media(max-width:620px){.mang6{grid-template-columns:1fr 1fr}.hai{grid-template-columns:1fr}.ngang{grid-template-columns:1fr}main{padding-left:12px;padding-right:12px}}
 </style>
 </head>
 <body>
