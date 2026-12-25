@@ -45,11 +45,11 @@ const SAC6 = [['#e4ecf7', '#4865a3'], ['#e3efe3', '#3c7454'], ['#fbe9dd', '#9a54
 const thuoc = ds => ds.filter(m => S.cum[m.k]).length, denHan = ds => ds.filter(m => S.cum[m.k] && S.cum[m.k].den <= homNay())
 const soDenHan = () => Object.entries(S.so).filter(([, t]) => t.den <= homNay())
 
+const oTuNgay = () => { const x = viecNgay(); return `<button class="ngang-o" data-di="/tungay" style="--n:#ebe7f5;--c:#63519a" ${x.tu ? 'disabled' : ''}><span class="hinh">${ic(x.tu ? 'tich' : 'the')}</span><span class="t"><b>${x.tu ? 'Xong từ của hôm nay' : x.soMoi ? x.soMoi + ' từ hôm nay' : 'Ôn ' + x.tuTong + ' từ hôm nay'}</b><span class="mo">${x.tu ? 'Ngày mai có 10 từ khác' : x.tuDa ? `Đã học ${x.tuDa} / ${x.tuTong} từ` : x.g.tu.cu.length && x.soMoi ? `Kèm ôn ${x.g.tu.cu.length} từ cũ` : 'Học xong là đủ cho hôm nay'}</span></span>${x.tu ? '' : ic('toi')}</button>` }
 function dsTv() {
   const so = Object.keys(S.so).length, han = soDenHan().length, tong = D.tv.flatMap(t => t.muc)
-  khung('Từ vựng', `<h1>Từ vựng</h1><p class="mo dan">Mỗi chủ đề 16 từ và cụm từ, chia hai lượt. Học xong em đọc một đoạn văn có chính các từ đó.</p>
-  <div class="hai-o"><button class="ngang-o" data-di="/sotu" style="--n:#fbf2dc;--c:#7d5710"><span class="hinh">${ic('so')}</span><span class="t"><b>Sổ từ của em</b><span class="mo">${so ? so + ' từ đã lưu' + (han ? ', ' + han + ' từ cần ôn hôm nay' : '') : 'Chạm vào từ lạ khi đọc để lưu vào đây'}</span></span>${ic('toi')}</button>
-  <div class="ngang-o tinh" style="--n:#e3efe3;--c:#3c7454"><span class="hinh">${ic('tich')}</span><span class="t"><b>Đã thuộc ${thuoc(tong)} / ${tong.length} từ</b><span class="mo">Từ đã thuộc sẽ quay lại sau 1, 3, 7, 14 rồi 30 ngày</span></span></div></div>
+  khung('Từ vựng', `<h1>Từ vựng</h1><p class="mo dan">Mỗi ngày 10 từ là đủ. Muốn học thêm thì chọn một chủ đề ở dưới. Em đã thuộc ${thuoc(tong)} / ${tong.length} từ.</p>
+  <div class="hai-o">${oTuNgay()}<button class="ngang-o" data-di="/sotu" style="--n:#fbf2dc;--c:#7d5710"><span class="hinh">${ic('so')}</span><span class="t"><b>Sổ từ của em</b><span class="mo">${so ? so + ' từ đã lưu' + (han ? ', ' + han + ' từ cần ôn hôm nay' : '') : 'Chạm vào từ lạ khi đọc để lưu vào đây'}</span></span>${ic('toi')}</button></div>
   <h2>19 chủ đề của lớp 8 và 9</h2><div class="luoi-tv">${D.tv.map((t, i) => { const n = thuoc(t.muc), h = denHan(t.muc).length, [a, b] = SAC6[i % 6]
     return `<button class="o-tv" data-di="/tv/${i}" style="--n:${a};--c:${b}"><span class="hinh">${icTv(i)}</span><b>${esc(t.ten)}</b><span class="mo">${h ? `<span class="chu-c">${h} từ cần ôn</span>` : n === t.muc.length ? '<span class="chu-d">thuộc hết</span>' : n ? `thuộc ${n} / ${t.muc.length}` : t.muc.length + ' từ'}</span><span class="thanh"><i class="d" style="width:${n / t.muc.length * 100}%"></i></span></button>` }).join('')}</div>`, { tab: 'tv' })
 }
@@ -65,33 +65,34 @@ function motTv(i) {
 
 // ---------- học từ / cụm. Mới: xem từng thẻ rồi ba lần, ba kiểu hỏi. Ôn: một lần. Sai thì quay lại sau hai câu bằng câu hỏi khác.
 const KIEU = ['Nhớ nghĩa', 'Điền chữ còn thiếu', 'Chọn cho hợp với câu']
-function hocCum(ten, ds, lui, on = false, diem = null) {
-  const goiTu = ds[0]?.tl ? 'từ' : 'cụm', cac = on ? [2] : [0, 1, 2], can = cac.length, tot = new Map(ds.map(m => [m.k, 0])), sai = new Set()
-  let xem = on ? ds.length : 0, q = cac.flatMap(l => tron(ds).map(m => ({ m, l, v: Math.floor(Math.random() * 2) }))), hien = null, thu = null
-  const cham = () => `<div class="cham-hoc">${ds.map(m => `<span title="${esc(m.cum)}">${cac.map((_, x) => `<i class="${x < tot.get(m.k) ? 'd' : ''}"></i>`).join('')}</span>`).join('')}</div>`
-  const theTu = () => { const m = ds[xem]
-    khung(ten, `<p class="dem"><b>Xem qua ${xem + 1} / ${ds.length}</b></p><div class="thanh"><i style="width:${(xem + 1) / ds.length * 100}%"></i></div>
+// o.cu = các từ cũ (chỉ hỏi một lần, không xem thẻ) · o.xongMot(m) gọi khi một từ đủ lần đúng · o.ket() = khối cuối màn kết
+function hocCum(ten, ds, lui, on = false, diem = null, o = {}) {
+  const goiTu = ds[0]?.tl ? 'từ' : 'cụm', cac = m => on || o.cu?.has(m.k) ? [2] : [0, 1, 2], moi = ds.filter(m => cac(m).length > 1), can = ds.reduce((a, m) => a + cac(m).length, 0), tot = new Map(ds.map(m => [m.k, 0])), sai = new Set()
+  let xem = 0, q = [0, 1, 2].flatMap(l => tron(ds.filter(m => cac(m).includes(l))).map(m => ({ m, l, v: Math.floor(Math.random() * 2) }))), hien = null, thu = null
+  const cham = () => `<div class="cham-hoc">${ds.map(m => `<span title="${esc(m.cum)}">${cac(m).map((_, x) => `<i class="${x < tot.get(m.k) ? 'd' : ''}"></i>`).join('')}</span>`).join('')}</div>`
+  const theTu = () => { const m = moi[xem]
+    khung(ten, `<p class="dem"><b>Xem qua ${xem + 1} / ${moi.length}</b></p><div class="thanh"><i style="width:${(xem + 1) / moi.length * 100}%"></i></div>
     <div class="the-tu"><div class="tren-tu">${loa(m.cum)}</div><p class="chu-tu">${esc(m.cum)}</p>${m.ipa ? `<p class="ipa">${esc([m.tl, m.ipa].filter(Boolean).join(' · '))}</p>` : ''}<p class="nghia-tu">${esc(m.nghia)}</p><div class="vd-tu"><p>${esc(m.vi_du[0])}</p><p class="mo">${esc(m.vi_du[1])}</p></div></div>`,
-    { lui, duoi: `${xem ? '<button class="nut phu" data-truoc="1">Trước</button>' : ''}<div class="day"></div><button class="nut" data-sau="1">${xem < ds.length - 1 ? 'Từ tiếp theo'.replace('Từ', goiTu === 'từ' ? 'Từ' : 'Cụm') : 'Vào luyện'}</button>` })
-    const buoc = x => { xem += x; xem < ds.length ? theTu() : hoi() }
+    { lui, duoi: `${xem ? '<button class="nut phu" data-truoc="1">Trước</button>' : ''}<div class="day"></div><button class="nut" data-sau="1">${xem < moi.length - 1 ? 'Từ tiếp theo'.replace('Từ', goiTu === 'từ' ? 'Từ' : 'Cụm') : 'Vào luyện'}</button>` })
+    const buoc = x => { xem += x; xem < moi.length ? theTu() : hoi() }
     app.onLam = e => { if (e.target.closest('[data-sau]')) { buoc(1); return 1 } if (e.target.closest('[data-truoc]')) { buoc(-1); return 1 } }
     phim = e => { if (e.key === 'ArrowRight' || (e.key === 'Enter' && e.target.tagName !== 'BUTTON')) buoc(1); else if (e.key === 'ArrowLeft' && xem) buoc(-1) } }
   const het = () => { for (const m of ds) datLich(S.cum, m.k, !sai.has(m.k)); luu()
-    khung(ten, `<div class="the kqtop"><div><b>${on ? 'Ôn xong' : 'Thuộc thêm'} ${ds.length} ${goiTu}</b><p class="mo">${sai.size ? `${sai.size} ${goiTu} em từng nhầm sẽ quay lại vào ngày mai.` : 'Em không nhầm lần nào. Rất tốt.'}</p></div>${cay(sai.size > ds.length / 2 ? 'thuong' : 'vui')}</div>
+    khung(ten, `<div class="the kqtop"><div><b>${moi.length ? 'Thuộc thêm ' + moi.length : 'Ôn xong ' + ds.length} ${goiTu}</b><p class="mo">${sai.size ? `${sai.size} ${goiTu} em từng nhầm sẽ quay lại vào ngày mai.` : 'Em không nhầm lần nào. Rất tốt.'}</p></div>${cay(sai.size > ds.length / 2 ? 'thuong' : 'vui')}</div>${o.ket?.() || ''}
     <div class="the hai-cot">${ds.map(m => `<div class="dong-tu">${loa(m.cum)}<div class="t"><p><b>${esc(m.cum)}</b></p><p class="mo">${esc(m.nghia)}</p></div>${sai.has(m.k) ? '<span class="nhan c">từng nhầm</span>' : ''}</div>`).join('')}</div>
-    <div class="hangnut"><button class="nut" data-di="${lui}">Xong</button></div>`, { lui }) }
+    ${o.ket ? '' : `<div class="hangnut"><button class="nut" data-di="${lui}">Xong</button></div>`}`, { lui }) }
   const hoi = () => { if (!q.length) return het()
     const { m, l, v, lai } = q[0], x = m.hoi[l][v % m.hoi[l].length]; if (!hien) thu = tron(x.o); const dung = hien === x.o[0], xong = [...tot.values()].reduce((a, b) => a + b, 0)
-    khung(ten, `<p class="dem"><b>${KIEU[l]}</b>${lai ? '<span class="nhan c">hỏi lại</span>' : ''}</p><div class="thanh"><i style="width:${xong / (ds.length * can) * 100}%"></i></div>
+    khung(ten, `<p class="dem"><b>${KIEU[l]}</b>${lai ? '<span class="nhan c">hỏi lại</span>' : ''}</p><div class="thanh"><i style="width:${xong / can * 100}%"></i></div>
     <div class="cau"><div class="dau"><span class="day"></span><button class="nho" data-gopy="${esc(goiTu)} ${esc(m.cum)} · ${KIEU[l]} · ${esc(x.q)}">${ic('bao')}Báo lỗi</button></div><div class="de">${esc(x.q)}</div>${thu.map((t, y) => `<${hien ? 'div' : 'button'} class="lc ${hien ? t === x.o[0] ? 'd' : t === hien ? 's' : '' : ''}" data-o="${y}"><b>${'ABCD'[y]}</b><span>${esc(t)}</span></${hien ? 'div' : 'button'}>`).join('')}
     ${hien ? `<div class="ghinho"><b>${ic('nho')}${esc(m.cum)}</b><p>${esc(m.nghia)}</p>${x.g ? `<p class="phu-ghi">${esc(x.g)}</p>` : ''}</div>` : ''}</div>${cham()}`,
     { lui, giu: !!hien, kq: hien ? (dung ? 'dung' : 'sai') : '', duoi: hien ? `${coVu(dung, goiTu === 'từ' ? 'Từ này sẽ quay lại ngay sau đây.' : 'Cụm này sẽ quay lại ngay sau đây.')}<button class="nut" data-tiep="1">Câu tiếp</button>` : '' })
-    const tra = y => { if (hien || thu[y] == null) return; hien = thu[y]; const ok = hien === x.o[0]; if (diem) ghi({ diem, id: 'cum:' + m.k }, ok); if (ok) tot.set(m.k, tot.get(m.k) + 1); else sai.add(m.k); hoi() }
+    const tra = y => { if (hien || thu[y] == null) return; hien = thu[y]; const ok = hien === x.o[0]; if (diem) ghi({ diem, id: 'cum:' + m.k }, ok); if (ok) tot.set(m.k, tot.get(m.k) + 1); else sai.add(m.k); if (ok && tot.get(m.k) === cac(m).length) { datLich(S.cum, m.k, !sai.has(m.k)); o.xongMot?.(m); luu() } hoi() }
     const tiep = () => { if (!hien) return; const h = q.shift(); if (hien !== x.o[0]) { const s = q.findIndex(z => z.m === m); q.splice(Math.min(2, s < 0 ? 2 : s, q.length), 0, { ...h, v: h.v + 1, lai: 1 }) } hien = null; hoi() }
     app.onLam = e => { const b = e.target.closest('button[data-o]'); if (b) { tra(+b.dataset.o); return 1 } if (e.target.closest('[data-tiep]')) { tiep(); return 1 } }
     phim = e => { const y = 'ABCD'.indexOf(e.key.toUpperCase()); if (y >= 0 && e.key.length === 1) tra(y); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') tiep() } }
   if (!ds.length) return di(lui)
-  on ? hoi() : theTu()
+  moi.length ? theTu() : hoi()
 }
 
 // ---------- đoạn đọc của chủ đề
